@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClimaNith</title>
+
+  <style>
+    :root{
+      --bg1:#eaf6ef;
+      --bg2:#f7f3e8;
+      --ink:#1f2a24;
+      --muted:#5a6b61;
+      --card:#ffffffcc;
+      --stroke:#e2eadf;
+      --accent:#2f7a4f;
+      --accent2:#1f5e3c;
+      --shadow: 0 18px 50px rgba(18, 44, 28, .12);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 20% 10%, var(--bg1), transparent 60%),
+                  radial-gradient(900px 500px at 85% 15%, #e9f2ff, transparent 55%),
+                  linear-gradient(180deg, var(--bg2), #ffffff);
+      overflow-x:hidden;
+    }
+    .bg{
+      position:fixed; inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(600px 320px at 15% 65%, rgba(47,122,79,.14), transparent 60%),
+        radial-gradient(640px 360px at 85% 75%, rgba(255, 191, 0, .10), transparent 55%);
+    }
+    .wrap{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      padding:28px 16px 22px;
+      gap:16px;
+    }
+    .header{ width: min(720px, 100%); }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{
+      width:46px; height:46px;
+      display:grid; place-items:center;
+      border-radius:14px;
+      background: rgba(47,122,79,.10);
+      border: 1px solid rgba(47,122,79,.18);
+      box-shadow: 0 10px 24px rgba(47,122,79,.08);
+      font-size:22px;
+    }
+    h1{ margin:0; font-size:22px; letter-spacing:.2px; }
+    .card{
+      width: min(720px, 100%);
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .field{ flex: 1 1 280px; }
+    input{
+      width:100%;
+      padding:12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      outline:none;
+      background: #ffffff;
+      color:var(--ink);
+      font-size:14px;
+    }
+    input:focus{
+      border-color: rgba(47,122,79,.45);
+      box-shadow: 0 0 0 4px rgba(47,122,79,.10);
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid transparent;
+      cursor:pointer;
+      font-weight:700;
+      font-size:14px;
+      transition: transform .06s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .primary{
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      color:#fff;
+      box-shadow: 0 10px 22px rgba(31,94,60,.20);
+    }
+    .ghost{
+      background: rgba(47,122,79,.08);
+      border-color: rgba(47,122,79,.18);
+      color: var(--accent2);
+    }
+    .statusRow{
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .status{ min-height:18px; color:var(--muted); font-size:13px; }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255, 191, 0, .14);
+      border:1px solid rgba(255, 191, 0, .22);
+      color:#6a4a00;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .hidden{ display:none !important; }
+
+    .result{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px dashed rgba(90,107,97,.25);
+    }
+    .top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .place{ margin:0; font-size:18px; }
+    .meta{ margin:4px 0 0; color:var(--muted); font-size:13px; }
+
+    .badge{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background: rgba(47,122,79,.08);
+      border: 1px solid rgba(47,122,79,.16);
+      padding:10px 12px;
+      border-radius: 16px;
+    }
+    .wEmoji{ font-size:26px; line-height:1; }
+    .wText{ font-weight:800; font-size:13px; }
+
+    .stats{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    .stat{
+      background:#fff;
+      border:1px solid var(--stroke);
+      border-radius:16px;
+      padding:12px;
+    }
+    .statLabel{ color:var(--muted); font-size:12px; margin-bottom:8px; }
+    .statValue{ font-weight:900; font-size:20px; }
+    .unit{ font-size:14px; font-weight:800; color:var(--muted); margin-left:4px; }
+
+    .foot{
+      margin-top:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius:50%;
+      background: rgba(47,122,79,.55);
+      box-shadow: 0 0 0 6px rgba(47,122,79,.12);
+    }
+
+    @media (max-width: 560px){
+      .stats{ grid-template-columns: 1fr; }
+      .btn{ width: 100%; justify-content:center; }
+      .field{ flex-basis: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+
+  <main class="wrap">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🌿</div>
+        <div><h1>ClimaNith</h1></div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="actions">
+        <label class="field">
+          <span style="position:absolute;left:-9999px;">Ciudad</span>
+          <input id="cityInput" type="text" placeholder="Ej: Bucaramanga, Bogotá, Medellín" autocomplete="off" />
+        </label>
+
+        <button id="searchBtn" class="btn primary" type="button">🔎 Buscar</button>
+        <button id="locBtn" class="btn ghost" type="button">📍 Mi ubicación</button>
+      </div>
+
+      <div class="statusRow">
+        <div id="status" class="status" aria-live="polite"></div>
+        <div id="pill" class="pill hidden"></div>
+      </div>
+
+      <div id="result" class="result hidden" aria-live="polite">
+        <div class="top">
+          <div>
+            <h2 id="placeName" class="place"></h2>
+            <p id="meta" class="meta"></p>
+          </div>
+
+          <div class="badge">
+            <div id="wEmoji" class="wEmoji" aria-hidden="true"></div>
+            <div class="badgeText">
+              <div id="wText" class="wText"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="statLabel">Temperatura</div>
+            <div class="statValue"><span id="temp"></span><span class="unit">°C</span></div>
+          </div>
+          <div class="stat">
+            <div class="statLabel">Humedad</div>
+            <div class="statValue"><span id="humidity"></span><span class="unit">%</span></div>
+          </div>
+          <div class="stat">
+            <div class="statLabel">Viento</div>
+            <div class="statValue"><span id="wind"></span><span class="unit">km/h</span></div>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <span class="dot"></span>
+          <span id="updatedAt"></span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const cityInput = document.getElementById("cityInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const locBtn = document.getElementById("locBtn");
+    const statusEl = document.getElementById("status");
+    const pillEl = document.getElementById("pill");
+
+    const resultEl = document.getElementById("result");
+    const placeNameEl = document.getElementById("placeName");
+    const metaEl = document.getElementById("meta");
+    const wEmojiEl = document.getElementById("wEmoji");
+    const wTextEl = document.getElementById("wText");
+
+    const tempEl = document.getElementById("temp");
+    const humidityEl = document.getElementById("humidity");
+    const windEl = document.getElementById("wind");
+    const updatedAtEl = document.getElementById("updatedAt");
+
+    function setStatus(msg=""){ statusEl.textContent = msg; }
+    function showPill(text){ pillEl.textContent = text; pillEl.classList.remove("hidden"); }
+    function hidePill(){ pillEl.classList.add("hidden"); }
+    function hideResult(){ resultEl.classList.add("hidden"); }
+    function showResult(){ resultEl.classList.remove("hidden"); }
+
+    function setLoading(v){
+      searchBtn.disabled = v;
+      locBtn.disabled = v;
+      if(v) showPill("Cargando…");
+      else hidePill();
+    }
+
+    async function fetchJson(url){
+      const res = await fetch(url, { cache: "no-store" });
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function getCoords(city){
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=es&format=json`;
+      const data = await fetchJson(url);
+      return data?.results?.[0] || null;
+    }
+
+    async function getCurrentWeather(lat, lon){
+      const url =
+        `https://api.open-meteo.com/v1/forecast` +
+        `?latitude=${lat}&longitude=${lon}` +
+        `&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m` +
+        `&timezone=auto`;
+
+      const data = await fetchJson(url);
+      return data?.current || null;
+    }
+
+    async function reverseGeocode(lat, lon){
+      try{
+        const url =
+          `https://geocoding-api.open-meteo.com/v1/reverse` +
+          `?latitude=${lat}&longitude=${lon}` +
+          `&language=es&format=json`;
+
+        const res = await fetch(url, { cache: "no-store" });
+        if(!res.ok) return null;
+        const data = await res.json();
+        const place = data?.results?.[0];
+        if(!place) return null;
+        return [place.name, place.admin1, place.country_code].filter(Boolean).join(", ");
+      }catch{
+        return null;
+      }
+    }
+
+    function weatherInfo(code){
+      const map = {
+        0:["Despejado","☀️"],
+        1:["Mayormente despejado","🌤️"],
+        2:["Parcialmente nublado","⛅"],
+        3:["Nublado","☁️"],
+        45:["Niebla","🌫️"],
+        51:["Llovizna","🌦️"],
+        61:["Lluvia ligera","🌧️"],
+        63:["Lluvia","🌧️"],
+        65:["Lluvia intensa","🌧️"],
+        80:["Chubascos","🌦️"],
+        95:["Tormenta","⛈️"],
+      };
+      const [text, emoji] = map[code] || [`Clima (${code})`, "⛅"];
+      return { text, emoji };
+    }
+
+    function formatUpdated(timeStr){
+      try{
+        const d = new Date(timeStr);
+        const hh = String(d.getHours()).padStart(2,"0");
+        const mm = String(d.getMinutes()).padStart(2,"0");
+        return `Actualizado ${hh}:${mm}`;
+      }catch{
+        return "Actualizado";
+      }
+    }
+
+    function render(placeLabel, current, meta){
+      const info = weatherInfo(current.weather_code);
+
+      placeNameEl.textContent = placeLabel || "";
+      metaEl.textContent = meta || "";
+
+      wEmojiEl.textContent = info.emoji;
+      wTextEl.textContent = info.text;
+
+      tempEl.textContent = Math.round(current.temperature_2m);
+      humidityEl.textContent = Math.round(current.relative_humidity_2m);
+      windEl.textContent = Math.round(Number(current.wind_speed_10m) || 0);
+
+      updatedAtEl.textContent = formatUpdated(current.time);
+
+      showResult();
+    }
+
+    async function searchCity(){
+      const city = cityInput.value.trim();
+      if(!city){
+        hideResult();
+        setStatus("Escribe una ciudad arriba");
+        return;
+      }
+
+      setLoading(true);
+      hideResult();
+      setStatus("Buscando ubicación…");
+
+      try{
+        const coords = await getCoords(city);
+        if(!coords){
+          setStatus("No encontré esa ciudad.");
+          return;
+        }
+
+        setStatus("Consultando clima…");
+        const current = await getCurrentWeather(coords.latitude, coords.longitude);
+        if(!current){
+          setStatus("No pude obtener el clima.");
+          return;
+        }
+
+        const label = `${coords.name}, ${coords.country_code}`;
+        const meta = `Lat ${coords.latitude.toFixed(2)} • Lon ${coords.longitude.toFixed(2)}`;
+
+        render(label, current, meta);
+        setStatus("");
+
+        localStorage.setItem("last_city", coords.name);
+      }catch(err){
+        console.error(err);
+        setStatus("Error de red. Intenta de nuevo.");
+      }finally{
+        setLoading(false);
+      }
+    }
+
+    function searchMyLocation(){
+      if(!("geolocation" in navigator)){
+        setStatus("Tu navegador no soporta ubicación.");
+        return;
+      }
+
+      setLoading(true);
+      hideResult();
+      setStatus("Obteniendo tu ubicación…");
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        try{
+          setStatus("Consultando clima…");
+          const current = await getCurrentWeather(lat, lon);
+          if(!current){
+            setStatus("No pude obtener el clima.");
+            return;
+          }
+
+          // nombre real (si falla, usamos fallback)
+          const placeName = await reverseGeocode(lat, lon);
+          const label = placeName || "Tu ubicación";
+          const meta = `Lat ${lat.toFixed(2)} • Lon ${lon.toFixed(2)}`;
+
+          render(label, current, meta);
+          setStatus("");
+        }catch(err){
+          console.error(err);
+          setStatus("Error consultando el clima.");
+        }finally{
+          setLoading(false);
+        }
+      }, (err) => {
+        console.error(err);
+        if (err.code === 1) setStatus("Permiso denegado.");
+        else if (err.code === 2) setStatus("No se pudo determinar tu ubicación.");
+        else if (err.code === 3) setStatus("Se demoró mucho (timeout).");
+        else setStatus("Error obteniendo tu ubicación.");
+        setLoading(false);
+      }, {
+        enableHighAccuracy:false,
+        timeout: 9000,
+        maximumAge: 60000
+      });
+    }
+
+    searchBtn.addEventListener("click", searchCity);
+    locBtn.addEventListener("click", searchMyLocation);
+    cityInput.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") searchCity();
+    });
+
+    // init
+    (function(){
+      const lastCity = localStorage.getItem("last_city");
+      if(lastCity) cityInput.value = lastCity;
+    })();
+  </script>
+</body>
+</html>
